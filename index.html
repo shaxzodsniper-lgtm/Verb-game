@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Irregular Verb Game</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin-top: 50px;
+      background: #f5f5f5;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 200px;
+    }
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2 id="question"></h2>
+
+<input id="answer" placeholder="Type answer" autofocus />
+<br>
+<button onclick="submitAnswer()">Submit</button>
+
+<p>⏱ Time: <span id="timer">10</span></p>
+<p>⭐ Score: <span id="score">0</span></p>
+<p>❌ Mistakes: <span id="mistakes">0</span>/3</p>
+
+<script>
+
+// 🔥 FULL VERB LIST (with multiple answers supported)
+let verbs = [
+{base:"be",v2:["was","were"],v3:["been"]},
+{base:"become",v2:["became"],v3:["become"]},
+{base:"begin",v2:["began"],v3:["begun"]},
+{base:"bite",v2:["bit"],v3:["bitten"]},
+{base:"blow",v2:["blew"],v3:["blown"]},
+{base:"break",v2:["broke"],v3:["broken"]},
+{base:"bring",v2:["brought"],v3:["brought"]},
+{base:"build",v2:["built"],v3:["built"]},
+{base:"buy",v2:["bought"],v3:["bought"]},
+{base:"catch",v2:["caught"],v3:["caught"]},
+{base:"choose",v2:["chose"],v3:["chosen"]},
+{base:"come",v2:["came"],v3:["come"]},
+{base:"cost",v2:["cost"],v3:["cost"]},
+{base:"cut",v2:["cut"],v3:["cut"]},
+{base:"do",v2:["did"],v3:["done"]},
+{base:"draw",v2:["drew"],v3:["drawn"]},
+{base:"drink",v2:["drank"],v3:["drunk"]},
+{base:"drive",v2:["drove"],v3:["driven"]},
+{base:"eat",v2:["ate"],v3:["eaten"]},
+{base:"fall",v2:["fell"],v3:["fallen"]},
+{base:"feel",v2:["felt"],v3:["felt"]},
+{base:"find",v2:["found"],v3:["found"]},
+{base:"fly",v2:["flew"],v3:["flown"]},
+{base:"forget",v2:["forgot"],v3:["forgotten"]},
+{base:"freeze",v2:["froze"],v3:["frozen"]},
+{base:"get",v2:["got"],v3:["got","gotten"]},
+{base:"give",v2:["gave"],v3:["given"]},
+{base:"go",v2:["went"],v3:["gone"]},
+{base:"grow",v2:["grew"],v3:["grown"]},
+{base:"have",v2:["had"],v3:["had"]},
+{base:"hear",v2:["heard"],v3:["heard"]},
+{base:"hide",v2:["hid"],v3:["hidden"]},
+{base:"hit",v2:["hit"],v3:["hit"]},
+{base:"hold",v2:["held"],v3:["held"]},
+{base:"hurt",v2:["hurt"],v3:["hurt"]},
+{base:"keep",v2:["kept"],v3:["kept"]},
+{base:"know",v2:["knew"],v3:["known"]},
+{base:"learn",v2:["learned","learnt"],v3:["learned","learnt"]},
+{base:"leave",v2:["left"],v3:["left"]},
+{base:"lend",v2:["lent"],v3:["lent"]},
+{base:"let",v2:["let"],v3:["let"]},
+{base:"lie",v2:["lay"],v3:["lain"]},
+{base:"lose",v2:["lost"],v3:["lost"]},
+{base:"make",v2:["made"],v3:["made"]},
+{base:"mean",v2:["meant"],v3:["meant"]},
+{base:"meet",v2:["met"],v3:["met"]},
+{base:"pay",v2:["paid"],v3:["paid"]},
+{base:"put",v2:["put"],v3:["put"]},
+{base:"read",v2:["read"],v3:["read"]},
+{base:"ride",v2:["rode"],v3:["ridden"]},
+{base:"ring",v2:["rang"],v3:["rung"]},
+{base:"run",v2:["ran"],v3:["run"]},
+{base:"say",v2:["said"],v3:["said"]},
+{base:"see",v2:["saw"],v3:["seen"]},
+{base:"sell",v2:["sold"],v3:["sold"]},
+{base:"send",v2:["sent"],v3:["sent"]},
+{base:"shine",v2:["shone"],v3:["shone"]},
+{base:"show",v2:["showed"],v3:["shown"]},
+{base:"shut",v2:["shut"],v3:["shut"]},
+{base:"sing",v2:["sang"],v3:["sung"]},
+{base:"sit",v2:["sat"],v3:["sat"]},
+{base:"sleep",v2:["slept"],v3:["slept"]},
+{base:"smell",v2:["smelled","smelt"],v3:["smelled","smelt"]},
+{base:"speak",v2:["spoke"],v3:["spoken"]},
+{base:"spend",v2:["spent"],v3:["spent"]},
+{base:"spill",v2:["spilled","spilt"],v3:["spilled","spilt"]},
+{base:"stand",v2:["stood"],v3:["stood"]},
+{base:"swim",v2:["swam"],v3:["swum"]},
+{base:"take",v2:["took"],v3:["taken"]},
+{base:"teach",v2:["taught"],v3:["taught"]},
+{base:"tell",v2:["told"],v3:["told"]},
+{base:"think",v2:["thought"],v3:["thought"]},
+{base:"throw",v2:["threw"],v3:["thrown"]},
+{base:"understand",v2:["understood"],v3:["understood"]},
+{base:"wake",v2:["woke"],v3:["woken"]},
+{base:"wear",v2:["wore"],v3:["worn"]},
+{base:"win",v2:["won"],v3:["won"]},
+{base:"write",v2:["wrote"],v3:["written"]}
+];
+
+// 🔥 build question list
+let questions = [];
+verbs.forEach(v => {
+  questions.push({base:v.base,type:"v2",answers:v.v2});
+  questions.push({base:v.base,type:"v3",answers:v.v3});
+});
+
+// shuffle
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+shuffle(questions);
+
+let index=0, score=0, mistakes=0, time=10, interval, current;
+
+function newQuestion(){
+  clearInterval(interval);
+
+  if(index>=questions.length){
+    alert("Finished! Score: "+score);
+    return;
+  }
+
+  current = questions[index];
+
+  document.getElementById("question").innerText =
+    `What is ${current.type.toUpperCase()} of "${current.base}"?`;
+
+  document.getElementById("answer").focus();
+
+  startTimer();
+}
+
+function startTimer(){
+  time=10;
+  document.getElementById("timer").innerText=time;
+
+  interval=setInterval(()=>{
+    time--;
+    document.getElementById("timer").innerText=time;
+
+    if(time===0){
+      mistakes++;
+      nextStep();
+    }
+  },1000);
+}
+
+function submitAnswer(){
+  let user=document.getElementById("answer").value.toLowerCase().trim();
+
+  if(current.answers.includes(user)){
+    score++;
+  } else {
+    mistakes++;
+  }
+
+  nextStep();
+}
+
+function nextStep(){
+  clearInterval(interval);
+
+  document.getElementById("answer").value="";
+  document.getElementById("score").innerText=score;
+  document.getElementById("mistakes").innerText=mistakes;
+
+  index++;
+
+  if(mistakes>=3){
+    alert("Game Over! Score: "+score);
+
+    if(window.TelegramGameProxy){
+      TelegramGameProxy.postEvent("score", score);
+    }
+    return;
+  }
+
+  newQuestion();
+}
+
+newQuestion();
+
+</script>
+
+</body>
+</html>
